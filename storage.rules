@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for FinWeave
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user owns the resource
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Helper function to validate file size (max 10MB)
+    function isValidSize() {
+      return request.resource.size < 10 * 1024 * 1024;
+    }
+    
+    // Helper function to validate file types for documents
+    function isValidDocumentType() {
+      return request.resource.contentType.matches('application/pdf')
+          || request.resource.contentType.matches('image/.*')
+          || request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+          || request.resource.contentType.matches('application/vnd.ms-excel')
+          || request.resource.contentType.matches('text/csv');
+    }
+    
+    // Documents: user can only read/write their own documents
+    match /documents/{userId}/{documentId} {
+      allow read: if isAuthenticated() && isOwner(userId);
+      allow write: if isAuthenticated() && isOwner(userId) && isValidSize() && isValidDocumentType();
+      allow delete: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // Profile pictures
+    match /profiles/{userId}/avatar {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isOwner(userId) && isValidSize()
+                  && request.resource.contentType.matches('image/.*');
+      allow delete: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // Default: deny all other access
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

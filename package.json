@@ -1,0 +1,29 @@
+{
+  "name": "finweave",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "cd frontend && npm run dev",
+    "dev:all": "concurrently \"firebase emulators:start\" \"npm run dev\"",
+    "emulators": "firebase emulators:start",
+    "build": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "lint": "cd frontend && npm run lint",
+    "preview": "cd frontend && npm run preview",
+    "seed": "tsx scripts/seed-database.ts",
+    "seed:ratings": "tsx scripts/seed-ratings.ts",
+    "create:clients": "tsx scripts/create-multiple-clients.ts",
+    "backend:serve": "cd backend && npm run serve",
+    "backend:deploy": "firebase deploy --only functions",
+    "backend:logs": "firebase functions:log",
+    "deploy": "npm run build && npm run build:backend && firebase deploy",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "firebase-admin": "^13.6.0",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}

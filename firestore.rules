@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return request.auth.uid == resource.data.userId;
+    }
+    
+    function willBeOwner() {
+      return request.auth.uid == request.resource.data.userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read, write: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // Businesses collection
+    match /businesses/{businessId} {
+      allow read: if isAuthenticated() && (businessId == request.auth.uid || isDocOwner());
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update: if isAuthenticated() && willBeOwner();
+      allow delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Bank Accounts collection
+    match /bankAccounts/{accountId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // GST Data collection
+    match /gstData/{gstId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Transactions collection
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Clients collection
+    match /clients/{clientId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Alerts collection
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Financial Summaries collection
+    match /financialSummaries/{userId} {
+      allow read, write: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // Subsidies collection (read for authenticated users, write for seeding)
+    match /subsidies/{subsidyId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated(); // Allow authenticated users to write for seeding
+    }
+    
+    // Documents collection
+    match /documents/{documentId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Data Connections collection
+    match /dataConnections/{connectionId} {
+      allow read: if isAuthenticated() && isDocOwner();
+      allow create: if isAuthenticated() && willBeOwner();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+    
+    // Ratings collection
+    match /ratings/{userId} {
+      allow read: if isAuthenticated() && isOwner(userId);
+      allow write: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // Reviews collection
+    match /reviews/{reviewId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && isDocOwner();
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# Compiled JavaScript files
+dist/
+
+# Node modules
+node_modules/
+
+# Local Secrets
+.secret.*
+*.local
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store

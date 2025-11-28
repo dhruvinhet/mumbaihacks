@@ -1,0 +1,62 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "businesses": {
+      ".indexOn": ["userId"],
+      "$businessId": {
+        ".read": "data.child('userId').val() === auth.uid",
+        ".write": "!data.exists() || data.child('userId').val() === auth.uid"
+      }
+    },
+    "bankAccounts": {
+      ".indexOn": ["userId"],
+      "$accountId": {
+        ".read": "data.child('userId').val() === auth.uid",
+        ".write": "!data.exists() || data.child('userId').val() === auth.uid"
+      }
+    },
+    "gstData": {
+      ".indexOn": ["userId"],
+      "$gstId": {
+        ".read": "data.child('userId').val() === auth.uid",
+        ".write": "!data.exists() || data.child('userId').val() === auth.uid"
+      }
+    },
+    "transactions": {
+      ".indexOn": ["userId", "type", "status", "createdAt"],
+      "$transactionId": {
+        ".read": "data.child('userId').val() === auth.uid",
+        ".write": "!data.exists() || data.child('userId').val() === auth.uid"
+      }
+    },
+    "clients": {
+      ".indexOn": ["userId"],
+      "$clientId": {
+        ".read": "data.child('userId').val() === auth.uid",
+        ".write": "!data.exists() || data.child('userId').val() === auth.uid"
+      }
+    },
+    "alerts": {
+      ".indexOn": ["userId", "isRead", "createdAt"],
+      "$alertId": {
+        ".read": "data.child('userId').val() === auth.uid",
+        ".write": "!data.exists() || data.child('userId').val() === auth.uid"
+      }
+    },
+    "financialSummaries": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "subsidies": {
+      ".read": "auth != null",
+      ".write": false
+    }
+  }
+}
