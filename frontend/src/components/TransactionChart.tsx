@@ -45,7 +45,7 @@ export default function TransactionChart({ accountId }: TransactionChartProps) {
 
   // Group transactions by month
   const monthlyData = transactions.reduce((acc, transaction) => {
-    const createdDate = transaction.createdAt ? new Date(transaction.createdAt as string) : new Date();
+    const createdDate = transaction.createdAt ? transaction.createdAt.toDate() : new Date();
     const month = createdDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
     if (!acc[month]) {
       acc[month] = { income: 0, expense: 0, count: 0 };
@@ -68,8 +68,8 @@ export default function TransactionChart({ accountId }: TransactionChartProps) {
   const delayedTransactions = transactions.filter(t => {
     if (t.status === 'overdue') return true;
     if (t.completedDate && t.dueDate) {
-      const completedDate = new Date(t.completedDate as string);
-      const dueDate = new Date(t.dueDate as string);
+      const completedDate = t.completedDate?.toDate() || new Date();
+      const dueDate = t.dueDate?.toDate() || new Date();
       return completedDate > dueDate;
     }
     return false;
@@ -144,8 +144,8 @@ export default function TransactionChart({ accountId }: TransactionChartProps) {
             let daysLate = 0;
             
             if (transaction.completedDate && transaction.dueDate) {
-              const completedDate = new Date(transaction.completedDate as string);
-              const dueDate = new Date(transaction.dueDate as string);
+              const completedDate = transaction.completedDate?.toDate() || new Date();
+              const dueDate = transaction.dueDate?.toDate() || new Date();
               isLate = completedDate > dueDate;
               if (isLate) {
                 daysLate = Math.ceil((completedDate.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
@@ -172,11 +172,11 @@ export default function TransactionChart({ accountId }: TransactionChartProps) {
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs text-gray-500">
-                      {transaction.createdAt ? new Date(transaction.createdAt as string).toLocaleDateString() : 'N/A'}
+                      {transaction.createdAt ? transaction.createdAt.toDate().toLocaleDateString() : 'N/A'}
                     </span>
                     {transaction.dueDate ? (
                       <span className="text-xs text-gray-500">
-                        Due: {new Date(transaction.dueDate as string).toLocaleDateString()}
+                        Due: {transaction.dueDate?.toDate().toLocaleDateString() || 'N/A'}
                       </span>
                     ) : null}
                     {isLate ? (

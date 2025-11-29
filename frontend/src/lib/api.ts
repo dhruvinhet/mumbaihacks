@@ -235,9 +235,9 @@ export interface Transaction {
   clientName?: string;
   clientId?: string;
   status: 'completed' | 'pending' | 'overdue';
-  dueDate?: unknown;
-  completedDate?: unknown;
-  createdAt: unknown;
+  dueDate?: FirebaseTimestamp;
+  completedDate?: FirebaseTimestamp;
+  createdAt?: FirebaseTimestamp;
 }
 
 export async function createTransaction(data: Omit<Transaction, 'id' | 'userId' | 'createdAt'>): Promise<string> {
@@ -299,6 +299,12 @@ export async function getClients(): Promise<Client[]> {
 // ALERT API
 // ============================================
 
+export interface FirebaseTimestamp {
+  _seconds: number;
+  _nanoseconds: number;
+  toDate(): Date;
+}
+
 export interface Alert {
   id: string;
   userId: string;
@@ -310,7 +316,7 @@ export interface Alert {
   actionRequired: boolean;
   actionType?: 'send_reminder' | 'apply_subsidy' | 'review' | 'file_gst';
   relatedEntityId?: string;
-  createdAt: unknown;
+  createdAt?: FirebaseTimestamp;
 }
 
 export async function createAlert(data: Omit<Alert, 'id' | 'userId' | 'createdAt'>): Promise<string> {

@@ -155,7 +155,6 @@ export async function autoDraftGSTReturn(
         action: 'OPTIMIZATION_FOUND',
         reasoning: optimization,
         executed: false, // Requires user approval
-        result: undefined,
         timestamp: Timestamp.now(),
       });
     }
@@ -216,13 +215,10 @@ export async function proactiveGSTMonitoring(userId: string): Promise<void> {
     });
 
     // Log agent action
-    await db.collection('agentActions').add({
-      userId,
+    await logAgentAction(userId, {
       action: 'AUTO_DRAFT_7_DAYS',
       reasoning: `Proactively prepared GST return 7 days before deadline`,
       executed: true,
-      result: {},
-      timestamp: Timestamp.now(),
     });
   }
 
@@ -443,13 +439,11 @@ async function autoFileGST(userId: string, month: string): Promise<void> {
     updatedAt: Timestamp.now(),
   });
 
-  await db.collection('agentActions').add({
-    userId,
+  await logAgentAction(userId, {
     action: 'AUTO_FILE_GST',
     reasoning: `Automatically filed GST return to meet deadline`,
     executed: true,
     result: { arn, month },
-    timestamp: Timestamp.now(),
   });
 
   console.log(`✅ GST filed successfully: ARN ${arn}`);
@@ -532,11 +526,11 @@ async function notifyUser(userId: string, notification: any): Promise<void> {
   });
 }
 
-async function logAgentAction(userId: string, action: Omit<AgentAction, 'timestamp' | 'result'>): Promise<void> {
+async function logAgentAction(userId: string, action: Omit<AgentAction, 'timestamp'> & Partial<Pick<AgentAction, 'result'>>): Promise<void> {
   await db.collection('agentActions').add({
     userId,
     ...action,
-    result: action.executed ? {} : undefined,
+    result: action.result || {},
     timestamp: Timestamp.now(),
   });
 }

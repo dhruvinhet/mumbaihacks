@@ -239,7 +239,7 @@ export default function TransactionsPage() {
                       {transaction.type === 'income' ? '+' : '-'}₹{transaction.amount.toLocaleString('en-IN')}
                     </p>
                     <p className="text-sm text-gray-400">
-                      {transaction.createdAt?.toDate?.()?.toLocaleDateString('en-IN') || 'Today'}
+                      {transaction.createdAt?.toDate()?.toLocaleDateString('en-IN') || 'Today'}
                     </p>
                   </div>
                 </motion.div>

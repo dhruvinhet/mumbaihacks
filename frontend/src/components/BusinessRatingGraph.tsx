@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TrendingUp, TrendingDown, Star, Users, DollarSign, FileCheck, BarChart3, Building2, Sparkles, MessageSquare, TrendingUpIcon, Lightbulb } from 'lucide-react';
+import { TrendingUp, TrendingDown, Star, Users, DollarSign, FileCheck, BarChart3, Building2, Sparkles, MessageSquare, Lightbulb } from 'lucide-react';
 import type { BusinessRating } from '../lib/api';
 import { getBusinessRating, calculateBusinessRating, regenerateAIInsights } from '../lib/api';
 import LoadingSpinner from './LoadingSpinner';
@@ -11,7 +11,7 @@ function MarkdownText({ text, maxLength = 2000 }: { text: string; maxLength?: nu
   const displayText = needsTruncation && !isExpanded ? text.substring(0, maxLength) + '...' : text;
   
   const renderFormattedLine = (content: string, index: number, isBullet: boolean) => {
-    const parts: (string | JSX.Element)[] = [];
+    const parts: (string | React.ReactElement)[] = [];
     let lastIndex = 0;
     
     // Handle bold text **text**

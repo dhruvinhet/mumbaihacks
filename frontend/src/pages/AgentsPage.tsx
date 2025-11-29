@@ -3,11 +3,13 @@
  */
 
 import React, { useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import CashflowAgent from '../components/agents/CashflowAgent';
 import ReceivablesAgent from '../components/agents/ReceivablesAgent';
 import { Activity, Users } from 'lucide-react';
 
 const AgentsPage: React.FC = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'cashflow' | 'receivables'>('cashflow');
 
   return (
@@ -56,7 +58,7 @@ const AgentsPage: React.FC = () => {
 
       {/* Agent Content */}
       <div>
-        {activeTab === 'cashflow' && <CashflowAgent />}
+        {activeTab === 'cashflow' && user && 'uid' in user && <CashflowAgent userId={user.uid} />}
         {activeTab === 'receivables' && <ReceivablesAgent />}
       </div>
     </div>

@@ -270,7 +270,7 @@ export default function AlertsPage() {
                     
                     <div className="flex items-center justify-between mt-4">
                       <span className="text-sm text-gray-400">
-                        {alert.createdAt?.toDate?.()?.toLocaleDateString('en-IN', {
+                        {alert.createdAt?.toDate()?.toLocaleDateString('en-IN', {
                           day: 'numeric',
                           month: 'short',
                           hour: '2-digit',

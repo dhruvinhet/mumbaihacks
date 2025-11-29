@@ -16,8 +16,6 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
-  Phone,
-  Mail,
 } from 'lucide-react';
 
 interface ReceivableDetail {
@@ -81,7 +79,7 @@ interface ReceivablesAnalysis {
 }
 
 const ReceivablesAgent: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { user } = useAuth();
   const [analysis, setAnalysis] = useState<ReceivablesAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -89,13 +87,13 @@ const ReceivablesAgent: React.FC = () => {
   const [selectedBucket, setSelectedBucket] = useState<string | null>(null);
 
   const fetchAnalysis = async (forceRefresh = false) => {
-    if (!currentUser) return;
+    if (!user) return;
 
     try {
       setRefreshing(forceRefresh);
       setLoading(!forceRefresh);
 
-      const token = await currentUser.getIdToken();
+      const token = (user && 'getIdToken' in user) ? await user.getIdToken() : 'dev-token';
       const response = await fetch(
         `${import.meta.env.VITE_FIREBASE_FUNCTIONS_URL}/analyzeReceivablesApi`,
         {
@@ -127,7 +125,7 @@ const ReceivablesAgent: React.FC = () => {
 
   useEffect(() => {
     fetchAnalysis();
-  }, [currentUser]);
+  }, [user]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
