@@ -8,39 +8,18 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 import * as functions from 'firebase-functions';
-import cors from 'cors';
 
 // Import services
-import { verifyIdToken, getUserProfile, updateUserProfile, completeOnboarding, createUserProfile } from './services/auth';
+import { getUserProfile, updateUserProfile, completeOnboarding, createUserProfile } from './services/auth';
 import * as database from './services/database';
 import * as gemini from './services/gemini';
 import * as rating from './services/rating';
 
-// CORS configuration
-const corsMiddleware = cors({ origin: true });
+// Import middleware
+import { corsMiddleware, authenticateRequest, handleError } from './middleware';
 
-// Helper to verify auth and extract user ID
-async function authenticateRequest(req: functions.https.Request): Promise<string> {
-  const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) {
-    throw new functions.https.HttpsError('unauthenticated', 'Missing or invalid authorization header');
-  }
-  
-  const idToken = authHeader.split('Bearer ')[1];
-  return await verifyIdToken(idToken);
-}
-
-// Helper to handle errors
-function handleError(error: unknown): { status: number; message: string } {
-  console.error('API Error:', error);
-  if (error instanceof functions.https.HttpsError) {
-    return { status: 401, message: (error as functions.https.HttpsError).message };
-  }
-  if (error instanceof Error) {
-    return { status: 500, message: error.message };
-  }
-  return { status: 500, message: 'Internal server error' };
-}
+// Import GST agent endpoints
+export * from './gst-endpoints';
 
 // ============================================
 // AUTH ENDPOINTS

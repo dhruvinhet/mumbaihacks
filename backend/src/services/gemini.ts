@@ -18,7 +18,7 @@ interface GeminiResponse {
   }[];
 }
 
-export async function generateAIInsight(prompt: string): Promise<string> {
+export async function generateAIInsight(prompt: string, maxTokens: number = 1024): Promise<string> {
   const apiKey = getApiKey();
   
   console.log('🔑 Gemini API Key status:', apiKey ? `Present (${apiKey.substring(0, 10)}...)` : 'MISSING');
@@ -44,7 +44,7 @@ export async function generateAIInsight(prompt: string): Promise<string> {
           temperature: 0.7,
           topK: 40,
           topP: 0.95,
-          maxOutputTokens: 1024,
+          maxOutputTokens: maxTokens,
         },
         safetySettings: [
           {
@@ -192,7 +192,7 @@ export async function analyzeCustomerReviews(reviews: Array<{
     Keep it actionable and specific. Use bullet points for clarity.
   `;
 
-  return generateAIInsight(prompt);
+  return generateAIInsight(prompt, 1536); // Increased token limit for review analysis
 }
 
 /**
@@ -245,7 +245,7 @@ export async function generateBusinessHealthReport(ratingData: {
     Make it actionable, specific to Indian MSME context, and prioritized by impact.
   `;
 
-  return generateAIInsight(prompt);
+  return generateAIInsight(prompt, 2048); // Increased token limit for comprehensive reports
 }
 
 /**
@@ -277,7 +277,7 @@ export async function generateImprovementSuggestions(
     Keep recommendations specific, practical, and suitable for Indian business context.
   `;
 
-  return generateAIInsight(prompt);
+  return generateAIInsight(prompt, 2048); // Increased token limit for detailed suggestions
 }
 
 /**
@@ -300,7 +300,7 @@ export async function extractReviewThemes(comments: string[]): Promise<string> {
     Format as clear bullet points. Be specific and actionable.
   `;
 
-  return generateAIInsight(prompt);
+  return generateAIInsight(prompt, 1536); // Increased token limit for theme analysis
 }
 
 /**

@@ -8,21 +8,22 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-// Initialize Firebase Admin
+// Set emulator hosts BEFORE initializing Firebase Admin
+process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST || 'localhost:8081';
+process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || 'localhost:9099';
+
+console.log('🔧 Using Firestore Emulator at', process.env.FIRESTORE_EMULATOR_HOST);
+console.log('🔧 Using Auth Emulator at', process.env.FIREBASE_AUTH_EMULATOR_HOST);
+
+// Initialize Firebase Admin for emulator (no credentials needed)
 if (!admin.apps.length) {
   admin.initializeApp({
-    projectId: 'finweave-demo',
+    projectId: 'finweave-fde77', // Match your firebase.json project
   });
 }
 
 const db = admin.firestore();
-
-// Use emulator if available
-if (process.env.FIRESTORE_EMULATOR_HOST) {
-  console.log('Using Firestore Emulator at', process.env.FIRESTORE_EMULATOR_HOST);
-  process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST || 'localhost:9099';
-  console.log('Using Auth Emulator at', process.env.FIREBASE_AUTH_EMULATOR_HOST);
-}
+const auth = admin.auth();
 
 // Helper to generate random date within range
 function randomDate(start: Date, end: Date): Date {
@@ -70,15 +71,21 @@ async function createTestUser(): Promise<string> {
     
     console.log('Test user created:', userRecord.uid);
     
-    // Create user profile
+    // Create user profile with correct field names
     await db.collection('users').doc(userRecord.uid).set({
+      uid: userRecord.uid,
       email: 'test@finweave.com',
-      name: 'Test User',
+      displayName: 'Test User',
       businessName: 'Test Business',
+      sector: 'Manufacturing',
+      state: 'Maharashtra',
+      city: 'Mumbai',
       onboardingComplete: true,
       createdAt: admin.firestore.Timestamp.now(),
       updatedAt: admin.firestore.Timestamp.now(),
     });
+    
+    console.log('User profile created in Firestore');
     
     return userRecord.uid;
   }

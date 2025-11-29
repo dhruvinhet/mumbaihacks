@@ -661,3 +661,81 @@ export async function analyzeTransactionPatterns(userId: string, accountId: stri
     body: { userId, accountId },
   });
 }
+
+// ============================================
+// GST FILING AGENT API
+// ============================================
+
+export interface GSTReturn {
+  userId: string;
+  month: string;
+  totalSales: number;
+  totalPurchases: number;
+  gstCollected: number;
+  inputTaxCredit: number;
+  netLiability: number;
+  status: 'draft' | 'filed' | 'error';
+  filedAt?: { _seconds: number; _nanoseconds: number };
+  arn?: string;
+  redFlags: string[];
+  optimizations: string[];
+  agentActions: GSTAgentAction[];
+  createdAt: { _seconds: number; _nanoseconds: number };
+  updatedAt: { _seconds: number; _nanoseconds: number };
+}
+
+export interface GSTAgentAction {
+  action: string;
+  reasoning: string;
+  executed: boolean;
+  result?: unknown;
+  timestamp: { _seconds: number; _nanoseconds: number };
+}
+
+export interface GSTAnalysis {
+  gstPayable: number;
+  inputCredit: number;
+  netLiability: number;
+  redFlags: string[];
+  optimizations: string[];
+  errors: string[];
+  confidence: number;
+  readyToFile: boolean;
+}
+
+export interface GSTHistoryItem {
+  month: string;
+  totalSales: number;
+  gstCollected: number;
+  netLiability: number;
+  status: 'draft' | 'filed' | 'error';
+  filedAt?: { _seconds: number; _nanoseconds: number };
+}
+
+export interface ProactiveGSTCheck {
+  isDue: boolean;
+  daysUntilDue: number;
+  month: string;
+  hasDraft: boolean;
+  recommendation: string;
+}
+
+export async function analyzeGST(month: string): Promise<GSTAnalysis> {
+  return await apiRequest<GSTAnalysis>(`analyzeGSTApi?month=${month}`, { method: 'GET' });
+}
+
+export async function autoDraftGST(month: string): Promise<GSTReturn> {
+  return await apiRequest<GSTReturn>('autoDraftGSTApi', { method: 'POST', body: { month } });
+}
+
+export async function getGSTReturn(month: string): Promise<GSTReturn> {
+  return await apiRequest<GSTReturn>(`getGSTReturnApi?month=${month}`, { method: 'GET' });
+}
+
+export async function getGSTHistory(limit: number = 12): Promise<GSTHistoryItem[]> {
+  return await apiRequest<GSTHistoryItem[]>(`getGSTHistoryApi?limit=${limit}`, { method: 'GET' });
+}
+
+export async function proactiveGSTCheck(): Promise<ProactiveGSTCheck> {
+  return await apiRequest<ProactiveGSTCheck>('proactiveGSTCheckApi', { method: 'POST' });
+}

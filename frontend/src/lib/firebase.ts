@@ -26,7 +26,7 @@ if (import.meta.env.DEV) {
   connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
   
   // Connect to Firestore emulator
-  connectFirestoreEmulator(db, 'localhost', 8080);
+  connectFirestoreEmulator(db, 'localhost', 8081);
   
   // Connect to Storage emulator
   connectStorageEmulator(storage, 'localhost', 9199);

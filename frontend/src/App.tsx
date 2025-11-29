@@ -17,6 +17,8 @@ import DocumentsPage from './pages/DocumentsPage';
 import BankAnalysisPage from './pages/BankAnalysisPage';
 import SettingsPage from './pages/SettingsPage';
 import AgentsPage from './pages/AgentsPage';
+import GSTAgentPage from './pages/GSTAgentPage';
+import GSTFilingPage from './pages/GSTFilingPage';
 
 // Components
 import LoadingSpinner from './components/LoadingSpinner';
@@ -174,6 +176,22 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <AgentsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/gst-agent"
+        element={
+          <ProtectedRoute>
+            <GSTAgentPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/gst-filing"
+        element={
+          <ProtectedRoute>
+            <GSTFilingPage />
           </ProtectedRoute>
         }
       />
