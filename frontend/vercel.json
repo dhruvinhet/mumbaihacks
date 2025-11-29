@@ -3,16 +3,6 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "framework": "vite",
-  "env": {
-    "VITE_API_BASE_URL": "@vite_api_base_url",
-    "VITE_ENV": "production"
-  },
-  "build": {
-    "env": {
-      "VITE_API_BASE_URL": "@vite_api_base_url",
-      "VITE_ENV": "production"
-    }
-  },
   "rewrites": [
     {
       "source": "/(.*)",
